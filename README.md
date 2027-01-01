@@ -39,9 +39,9 @@ See [advanced YAML](examples/advanced.yaml). Settings are optional and scoped to
 
 - language accepts auto, en or nl. Unmapped optional badges stay hidden. Set an entity to null in YAML to disable detection for that field. Tap a badge for more information.
 - Further entity keys are indoor_humidity, outdoor_humidity, supply_fan_speed, exhaust_fan_speed, fan_info, bypass_mode, filter_remaining and remaining_time. Map es_ventilatie_vermogen (power), ventilatie_reden (demand), orcon_optiair_efficiency and air_quality_monitor_voc manually.
-- Each animated stream needs a positive flow. Default units are m³/h. L/s, L/min, m³/s and CFM are converted. Animation duration in seconds equals 100 divided by flow and speed_factor, clamped to min_duration and max_duration. Use positive values. Reduced motion is respected.
+- Each animated stream needs a positive flow. Default units are m³/h. L/s, L/min, m³/s and CFM are converted. Animation duration in seconds equals 100 divided by flow and speed_factor, clamped to min_duration and max_duration. The default speed_factor is 1.5. Use positive values. Reduced motion is respected.
 - temperature_colors interpolates hex colors in °C. Fahrenheit readings are converted. Missing temperatures are gray. With an open bypass (on), both streams retain their inlet colors. Without a bypass entity or with bypass.enabled false, the normal exchanger is shown. An unavailable mapped valve hides airflow.
-- background accepts one CSS color or light and dark colors, including transparent. labels controls badge colors, text size and rounding. To replace the built-in diagram, set image and optionally dark_mode_image to square local image URLs such as /local/orcon.png. Use a photo you may use. A photo embedded in a v5 script is not automatically transferred.
+- background accepts one CSS color or light and dark colors, including transparent. labels controls badge colors, text size and rounding. Both themes default to transparent. The Orcon photo is embedded in the module and aligned with the airflow paths. To override the photo, set image and optionally dark_mode_image to square local image URLs such as /local/orcon.png. Use a photo you may use. A photo embedded in a v5 script is not automatically transferred.
 
 ## Upgrade from v5
 

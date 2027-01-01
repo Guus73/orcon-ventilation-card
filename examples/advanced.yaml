@@ -4,11 +4,11 @@ language: auto
 entities:
   es_ventilatie_vermogen: sensor.ventilation_power
 background:
-  light: '#FFFFFF'
-  dark: '#1C1C1C'
+  light: transparent
+  dark: transparent
 animation:
   enabled: true
-  speed_factor: 1
+  speed_factor: 1.5
   min_duration: 0.25
   max_duration: 3
   line_width: 5

@@ -23,12 +23,20 @@ with sync_playwright() as pw:
       };
       el.setConfig({});run();
     }""")
+    for dark in [True,False]:
+        p.evaluate("d=>el.hass={...el.h,themes:{darkMode:d}}",dark)
+        assert p.locator('ha-card').evaluate("e=>getComputedStyle(e).backgroundColor")=="rgba(0, 0, 0, 0)"
+        assert abs(float(p.locator('#supply path').first.evaluate("e=>parseFloat(getComputedStyle(e).animationDuration)"))-100/270)<0.0001
+        p.wait_for_function("el.img.naturalWidth===1024 && !el.img.hidden")
+        assert p.evaluate("el.img.src.startsWith('data:image/png;base64,')")
     assert p.evaluate("el.c.entities.supply_flow")== 'sensor.fan_12_345678_supply_flow'
     assert p.evaluate("el.shadowRoot.querySelectorAll('button:not([hidden])').length")==13
     p.locator("orcon-ventilation-card").screenshot(path="images/preview.png")
     p.evaluate("values.bypass_position='on';run({},'en')")
     assert p.locator('#bypass').is_visible() and not p.locator('#exhaust').is_visible()
-    assert 'Indoor' in p.locator('b').first.inner_text()
+    p.wait_for_function("!el.img.hidden")
+    p.locator("orcon-ventilation-card").screenshot(path="images/bypass.png")
+    assert 'Indoor'  in p.locator('b').first.inner_text()
     p.evaluate("window.extra={'sensor.fan_99_999999_supply_flow':{state:'60',attributes:{}}};run(extra)")
     assert not p.evaluate('!!el.c.entities.supply_flow')
     p.evaluate("""()=>{

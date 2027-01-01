@@ -1,3 +1,9 @@
+# 6.1.0
+
+- Embedded Orcon photo aligned with the airflow paths. No separate image download required.
+- Default animation speed factor of 1.5 and transparent card backgrounds in both themes.
+- Existing overrides remain active. Remove image, dark_mode_image, background and animation.speed_factor to use the new defaults.
+
 # 6.0.0
 
 - Standalone Marketplace module with an original schematic and optional local images.
