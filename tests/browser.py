@@ -23,6 +23,9 @@ with sync_playwright() as pw:
       };
       el.setConfig({});run();
     }""")
+    assert p.evaluate("el.raw") == {}
+    assert p.evaluate("el.scale.map(x=>x.temperature)") == [4,8,12,16,20,21,23]
+    assert p.evaluate("el.c.labels.background") == '#00885555'
     for dark in [True,False]:
         p.evaluate("d=>el.hass={...el.h,themes:{darkMode:d}}",dark)
         assert p.locator('ha-card').evaluate("e=>getComputedStyle(e).backgroundColor")=="rgba(0, 0, 0, 0)"
@@ -47,6 +50,10 @@ with sync_playwright() as pw:
     p.locator('select').first.select_option('99_999999')
     assert p.evaluate('el.c.entities.supply_flow')=='sensor.fan_99_999999_supply_flow'
     assert not p.evaluate('!!el.c.entities.exhaust_flow')
+    assert p.evaluate('el.raw') == {'unit':'99_999999'}
+    p.evaluate("el.setConfig({device_id:'12_345678',labels:{background:'#112233'}})")
+    assert p.evaluate('el.c.entities.supply_flow')=='sensor.fan_12_345678_supply_flow'
+    assert p.evaluate('el.c.labels.background')=='#112233'
     p.evaluate("el.setConfig({entities:{supply_flow:'sensor.fan_12_345678_supply_flow'}});values.supply_flow=0;run(extra)")
     assert not p.locator('#supply').is_visible()
     assert not errors, errors

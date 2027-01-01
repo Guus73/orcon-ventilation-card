@@ -1,3 +1,10 @@
+# 6.2.0
+
+- Installation examples use automatic detection without a fixed device ID. The editor saves a unit only when selected manually. Existing device_id settings remain supported.
+- Translucent label background (#00885555) with text shadow.
+- Temperature stops at 4, 8, 12, 16, 20, 21 and 23 °C.
+- Remove explicit labels.background and temperature_colors overrides to adopt the new defaults.
+
 # 6.1.1
 
 - Correct Dutch sensor labels in the visual editor. Existing saved settings are preserved.

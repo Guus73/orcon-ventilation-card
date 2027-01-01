@@ -19,7 +19,7 @@ Choose **Orcon Ventilation Card** in the card picker or use
 type: custom:orcon-ventilation-card
 ```
 
-This card reads existing entities. It does not pair with hardware. It detects a single sensor group named sensor.fan_12_345678_supply_flow and related entities. If multiple groups exist, choose one in the visual editor. The device_id setting is the middle part of that name, not a Home Assistant registry ID. For renamed entities use the Sensors section or map them individually.
+This card reads existing entities. It does not pair with hardware. A single matching unit is detected automatically. If multiple units exist, choose one in the visual editor. Only a manual choice saves the optional unit setting. For renamed entities use the Sensors section or map them individually.
 
 ```yaml
 type: custom:orcon-ventilation-card
@@ -35,7 +35,7 @@ entities:
 
 ## Settings
 
-See [advanced YAML](examples/advanced.yaml). Settings are optional and scoped to each card.
+See [advanced YAML](examples/advanced.yaml). The default label background is `#00885555`. The seven color stops are 4, 8, 12, 16, 20, 21 and 23 °C. Settings are optional and scoped to each card.
 
 - language accepts auto, en or nl. Unmapped optional badges stay hidden. Set an entity to null in YAML to disable detection for that field. Tap a badge for more information.
 - Further entity keys are indoor_humidity, outdoor_humidity, supply_fan_speed, exhaust_fan_speed, fan_info, bypass_mode, filter_remaining and remaining_time. Map es_ventilatie_vermogen (power), ventilatie_reden (demand), orcon_optiair_efficiency and air_quality_monitor_voc manually.
