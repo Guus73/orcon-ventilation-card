@@ -56,7 +56,13 @@ The readable module in dist is the source. No build step or external runtime dep
 ## Display and sensor settings in 6.3
 
 - In Labels and positions, choose any of the 19 readings or four headings. X and Y locate the center as percentages from the left and top. Check the preview for overlaps. Reset restores one label. Hiding a label keeps its sensor active. Use positions with a sensor key or indoor, outdoor, supply, exhaust. See [advanced settings](examples/advanced.yaml).
-- Set flow_unit to auto, L/s or m³/h and decimals to 0–3 or omit it for automatic formatting. The editor flags missing entities and unexpected measurement units. It cannot detect swaps between similar sensors.
+- Set flow_unit to auto, L/s or m³/h and decimals to 0–3 or omit it for automatic formatting. The editor flags missing entities and unexpected measurement units. Unknown roles with identical units may still be confused.
 - Without an explicit efficiency sensor, the estimated supply temperature efficiency is 100 × (supply − outdoor) / (indoor − outdoor). It is hidden for missing temperatures, active or unknown bypass, a difference under 2 °C, invalid or stopped mapped airflow and results outside 0–100%. No bypass sensor assumes normal operation. Set efficiency to false to disable calculation.
 - The filter_bar option displays remaining filter life for percentages. Red up to 5%, orange through 20%, yellow below 50%, otherwise green.
 - The visual editor includes animation settings, color pickers for temperature stops and label styling. [Optional update notification](examples/update-notification.yaml) requires your Marketplace update entity in both triggers.
+
+## RAMSES discovery and filter life (6.4)
+
+The card requests RAMSES sensor registry details from your local Home Assistant and uses device addresses and measurement keys where available, including for renamed entities. Otherwise it falls back to known ID patterns and units. Review the resolved IDs and warnings in Sensors. Explicit settings take precedence. Clear an override to restore detection. External sensors may still require manual mapping.
+
+Filter life uses a real percentage. For a combined reading map filter_remaining to days and filter_percent to the percentage under entities. The card also looks for a matching percentage on the same unit. Days alone never generate an estimated percentage. Adjust filter_style width (card %), height (px capped at 2% of card width) and colors in Filter bar. Use Labels and positions to move Filter.

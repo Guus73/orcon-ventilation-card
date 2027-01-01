@@ -130,6 +130,92 @@ with sync_playwright() as pw:
     change('entities.supply_flow','sensor.fan_12_345678_indoor_temperature')
     assert p.evaluate("badge('supply_flow').textContent.includes('⚠')")
     assert p.locator('#supply').is_hidden()
-    assert p.locator('#entities small').count()==1
+    assert p.locator('#entities small').filter(has_text='⚠').count()==1
     assert not errors,errors
     print('Editor, efficiency, readings, positions and warnings OK')
+    p.evaluate("""()=>{
+      window.days='sensor.fan_32_123456_filter_remaining';
+      window.pct='sensor.zolder_fan_32_123456_filter_remaining';
+      window.other='sensor.attic_fan_32_654321_filter_remaining';
+      window.flowId='sensor.fan_32_123456_supply_flow';
+      window.reading=(state,unit)=>({state:String(state),attributes:{unit_of_measurement:unit}});
+      const states={[days]:reading(64,'d'),[pct]:reading(78,'%'),[other]:reading(12,'%'),[flowId]:reading(35,'L/s')};
+      el.setConfig({});el.hass={states,language:'nl'};
+    }""")
+    assert p.evaluate("el.c.entities.filter_remaining===pct")
+    p.evaluate("""()=>{
+      el.setConfig({entities:{filter_remaining:days},filter_style:{width:38,height:9}});
+      el.hass={...el.h,entities:Object.fromEntries(Object.keys(el.h.states).map(id=>[id,{device_id:id===other?'B':'A',platform:'ramses_cc'}]))};
+    }""")
+    assert p.evaluate("badge('filter_remaining').textContent")=='64 d · 78 %'
+    assert p.evaluate("getComputedStyle(badge('filter_remaining'),'::after').height")=='9px'
+    p.evaluate("el.hass={...el.h,states:{...el.h.states,[pct]:reading(4,'%')}}")
+    assert p.evaluate("badge('filter_remaining').style.getPropertyValue('--level')")=='#ff4242'
+    p.evaluate("el.hass={...el.h,states:{...el.h.states,[pct]:reading('unavailable','%')}}")
+    assert not p.evaluate("badge('filter_remaining').classList.contains('meter')")
+    p.evaluate("""()=>{
+      let states={...el.h.states};delete states[pct];
+      el.hass={...el.h,states};el.setConfig({});
+    }""")
+    assert p.evaluate("el.c.entities.filter_remaining===days && !el.c.entities.filter_percent")
+    p.evaluate("""()=>{
+      const id='sensor.attic_filter_remaining_percent';
+      el.hass={...el.h,states:{...el.h.states,[id]:reading(86,'%')},entities:{...el.h.entities,[id]:{device_id:'A',platform:'ramses_cc'}}};
+    }""")
+    assert p.evaluate("badge('filter_remaining').textContent")=='Filter 86 %'
+    assert not errors,errors
+    print('RAMSES registry, days, percentages and isolation OK')
+    p.evaluate("""()=>{
+      const states={},entities={};
+      const data={indoor_humidity:'%',outdoor_humidity:'%',indoor_temp:'°C',outdoor_temperature:'°C',
+        supply_flow:'L/s',exhaust_flow:'m³/h',supply_temperature:'°C',exhaust_temp:'°C',
+        supply_fan_speed:'%',exhaust_fan_speed:'%',filter_remaining_percent:'%',remaining_mins:'min',
+        fan_info:'',bypass_position:'',bypass_mode:'',tvoc:'ppb',ventilation_power:'W',
+        heat_recovery_efficiency:'%',ventilation_demand:''};
+      for(const [role,u] of Object.entries(data)){
+        const id=(role==='bypass_position'?'binary_sensor':'sensor')+'.attic_fan_32_123456_'+role;
+        states[id]=reading(role==='bypass_position'?'off':25,u);
+        entities[id]={device_id:'unitA',platform:'ramses_cc'};
+      }
+      window.vent={states,entities,language:'nl'};
+      el.setConfig({});el.hass=vent;
+    }""")
+    assert p.evaluate("el.badges.every(b=>!!el.c.entities[b.key])")
+    p.evaluate("""()=>{
+      const id='sensor.attic_fan_32_123456_exhaust_temp';
+      editor.setConfig({entities:{supply_temperature:id}});
+      editor.hass=vent;
+    }""")
+    assert 'Temp. afvoer' in p.locator('#entities small').filter(has_text='⚠').first.inner_text()
+    p.evaluate("""()=>{
+      const states={...vent.states,'sensor.fan_32_654321_supply_flow':reading(100,'m³/h')};
+      el.hass={...vent,states};
+    }""")
+    assert not p.evaluate('!!el.c.entities.supply_flow')
+    p.evaluate("el.setConfig({unit:'32_123456'})")
+    assert p.evaluate("el.c.entities.supply_flow==='sensor.attic_fan_32_123456_supply_flow'")
+    assert not errors,errors
+    print('All sensor roles, reversed direction and multiple units OK')
+    p.evaluate("""()=>{
+      const states={},entities={},full={};
+      const data={toevoer:['supply_flow','L/s'],afvoer:['exhaust_flow','L/s'],
+       lucht_buiten:['outdoor_temp','°C'],lucht_binnen:['indoor_temp','°C'],
+       filterdagen:['filter_remaining','d'],filterrest:['filter_remaining_percent','%']};
+      for(const [name,[role,u]] of Object.entries(data)){
+       const id='sensor.'+name;
+       states[id]=reading(42,u);
+       entities[id]={device_id:'my_device',platform:'ramses_cc'};
+       full[id]={...entities[id],unique_id:'32:123456-'+role};
+      }
+      window.calls=0;
+      const hass={states,entities,language:'nl',callWS:async q=>{
+       if(q.type!=='config/entity_registry/get_entries')return {};
+       calls++;return full;
+      }};
+      el.setConfig({});el.hass=hass;editor.hass=hass;
+    }""")
+    p.wait_for_function("el.c.entities.filter_remaining==='sensor.filterrest'",timeout=2500)
+    assert p.evaluate("el.c.entities.supply_flow==='sensor.toevoer' && el.c.entities.exhaust_flow==='sensor.afvoer'")
+    assert p.evaluate("el.c.entities.outdoor_temperature==='sensor.lucht_buiten' && calls===1")
+    assert not errors,errors
+    print('Translated entity IDs using registry keys OK')

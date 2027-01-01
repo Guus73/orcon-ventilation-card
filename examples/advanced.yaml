@@ -45,3 +45,10 @@ positions:
     visible: true
   air_quality_monitor_voc:
     visible: false
+filter_style:
+  width: 34
+  height: 8
+  good: '#37dd86'
+  medium: '#ffd43b'
+  low: '#ff9226'
+  critical: '#ff4242'

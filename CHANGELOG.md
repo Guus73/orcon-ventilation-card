@@ -1,3 +1,9 @@
+# 6.4.0
+
+- Use local RAMSES registry keys and device associations to identify renamed sensors. Keep manual overrides and show selected IDs, units and warnings in the editor.
+- Prefer measured filter percentage. Combine a manually selected days sensor with the matching percentage when available.
+- Larger filter bar with adjustable width, height, position and threshold colors.
+
 # 6.3.0
 
 - Position and hide individual readings and headings in the Dutch and English visual editor.
