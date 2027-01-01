@@ -1,3 +1,9 @@
+# 6.1.1
+
+- Correct Dutch sensor labels in the visual editor. Existing saved settings are preserved.
+- For affected configurations, expand Sensoren and select Herstel oude Nederlandse sensorkoppelingen. Review the preview before saving.
+- Detect numeric sensor groups without fan_ and support _temp, fan_mode and remaining_mins.
+
 # 6.1.0
 
 - Embedded Orcon photo aligned with the airflow paths. No separate image download required.

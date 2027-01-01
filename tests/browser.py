@@ -51,3 +51,35 @@ with sync_playwright() as pw:
     assert not p.locator('#supply').is_visible()
     assert not errors, errors
     print('OK')
+    p.evaluate("""()=>{
+      const states={};
+      const entities={};
+      for(const [suffix,reading,unit] of [
+        ['indoor_temp',20.3,'°C'],['outdoor_temp',8.9,'°C'],
+        ['supply_temp',20,'°C'],['exhaust_temp',9.8,'°C'],
+        ['supply_flow',38.05,'L/s'],['exhaust_flow',38.33,'L/s'],
+        ['fan_mode','Auto',''],['remaining_mins',0,'min'],['bypass_position','off','']
+      ]){
+        const id=(suffix==='bypass_position'?'binary_sensor':'sensor')+'.32_123456_'+suffix;
+        states[id]={state:String(reading),attributes:{unit_of_measurement:unit}};
+        entities[suffix]=id;
+      }
+      el.setConfig({});el.hass={states,language:'nl'};
+      editor.hass=el.h;
+      editor.setConfig({entities:{outdoor_temperature:entities.supply_flow,
+        es_ventilatie_vermogen:entities.exhaust_flow,fan_info:entities.supply_temp,
+        bypass_mode:entities.outdoor_temp,supply_temperature:'sensor.filter_life'}});
+    }""")
+    assert p.evaluate("el.c.entities.remaining_time")=='sensor.32_123456_remaining_mins'
+    assert p.evaluate("el.c.entities.fan_info")=='sensor.32_123456_fan_mode'
+    p.locator('summary').click()
+    assert p.get_by_label('Debiet toevoer').get_attribute('name')=='entities.supply_flow'
+    assert p.get_by_label('Temp. buiten').get_attribute('name')=='entities.outdoor_temperature'
+    p.get_by_text('Herstel oude Nederlandse sensorkoppelingen').click()
+    assert p.evaluate("el.c.entities.filter_remaining")=='sensor.filter_life'
+    assert p.evaluate("el.c.entities.es_ventilatie_vermogen === undefined")
+    for key,reading in [('supply_flow','38.05'),('exhaust_flow','38.33'),('supply_temperature','20'),('outdoor_temperature','8.9'),('fan_info','Auto')]:
+        assert reading in p.evaluate("k=>el.badges.find(b=>b.key===k).el.textContent",key)
+    assert p.locator('#supply').is_visible() and p.locator('#exhaust').is_visible()
+    assert not errors,errors
+    print('Dutch editor and legacy mappings OK')
