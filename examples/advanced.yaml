@@ -1,0 +1,39 @@
+type: custom:orcon-ventilation-card
+device_id: '12_345678'
+language: auto
+entities:
+  es_ventilatie_vermogen: sensor.ventilation_power
+background:
+  light: '#FFFFFF'
+  dark: '#1C1C1C'
+animation:
+  enabled: true
+  speed_factor: 1
+  min_duration: 0.25
+  max_duration: 3
+  line_width: 5
+  opacity: 0.8
+  dash_length: 18
+  dash_gap: 34
+labels:
+  font_size: 14
+  border_radius: 12
+  background: '#102035'
+  color: '#ffffff'
+bypass:
+  enabled: true
+temperature_colors:
+- temperature: 0
+  color: '#0066FF'
+- temperature: 5
+  color: '#0099FF'
+- temperature: 10
+  color: '#00CCFF'
+- temperature: 15
+  color: '#00DDBB'
+- temperature: 20
+  color: '#FFCC00'
+- temperature: 25
+  color: '#FF8800'
+- temperature: 30
+  color: '#FF2222'
