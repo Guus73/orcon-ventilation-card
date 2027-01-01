@@ -34,3 +34,14 @@ temperature_colors:
   color: '#FF8800'
 - temperature: 23
   color: '#FF2222'
+flow_unit: L/s
+decimals: 2
+efficiency: true
+filter_bar: true
+positions:
+  supply_flow:
+    x: 15
+    y: 53
+    visible: true
+  air_quality_monitor_voc:
+    visible: false

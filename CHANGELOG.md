@@ -1,3 +1,11 @@
+# 6.3.0
+
+- Position and hide individual readings and headings in the Dutch and English visual editor.
+- Choose flow units, decimal precision, animation settings and temperature colors.
+- Show a calculated temperature efficiency when no dedicated sensor is configured.
+- Add a filter percentage bar and unit mismatch warnings.
+- Include an optional Home Assistant update notification automation in examples.
+
 # 6.2.0
 
 - Installation examples use automatic detection without a fixed device ID. The editor saves a unit only when selected manually. Existing device_id settings remain supported.

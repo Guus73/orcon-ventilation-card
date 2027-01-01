@@ -1,0 +1,23 @@
+# Automation for Home Assistant. Replace both entity IDs with your actual update entity.
+alias: Orcon Ventilation Card – update beschikbaar
+triggers:
+  - trigger: state
+    entity_id: update.orcon_ventilation_card
+    to: "on"
+  - trigger: state
+    entity_id: update.orcon_ventilation_card
+    attribute: latest_version
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.to_state is not none and trigger.to_state.state == 'on'
+         and trigger.to_state.attributes.get('latest_version') is not none }}
+actions:
+  - action: persistent_notification.create
+    data:
+      notification_id: orcon_ventilation_card_update
+      title: Orcon Ventilation Card
+      message: >-
+        Versie {{ trigger.to_state.attributes.latest_version }} is beschikbaar.
+        Open Instellingen → Updates om de kaart bij te werken.
+mode: restart

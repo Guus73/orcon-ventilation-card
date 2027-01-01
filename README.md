@@ -52,3 +52,11 @@ Keep your old configuration as a backup. Change the type to custom:orcon-ventila
 The readable module in dist is the source. No build step or external runtime dependencies. Run node --check dist/orcon-ventilation-card.js and python tests/browser.py with Playwright and Chromium installed. Tests simulate Home Assistant states. Report issues with your Home Assistant version and anonymized entity names and units.
 
 [MIT license](LICENSE) · [Changes](CHANGELOG.md)
+
+## Display and sensor settings in 6.3
+
+- In Labels and positions, choose any of the 19 readings or four headings. X and Y locate the center as percentages from the left and top. Check the preview for overlaps. Reset restores one label. Hiding a label keeps its sensor active. Use positions with a sensor key or indoor, outdoor, supply, exhaust. See [advanced settings](examples/advanced.yaml).
+- Set flow_unit to auto, L/s or m³/h and decimals to 0–3 or omit it for automatic formatting. The editor flags missing entities and unexpected measurement units. It cannot detect swaps between similar sensors.
+- Without an explicit efficiency sensor, the estimated supply temperature efficiency is 100 × (supply − outdoor) / (indoor − outdoor). It is hidden for missing temperatures, active or unknown bypass, a difference under 2 °C, invalid or stopped mapped airflow and results outside 0–100%. No bypass sensor assumes normal operation. Set efficiency to false to disable calculation.
+- The filter_bar option displays remaining filter life for percentages. Red up to 5%, orange through 20%, yellow below 50%, otherwise green.
+- The visual editor includes animation settings, color pickers for temperature stops and label styling. [Optional update notification](examples/update-notification.yaml) requires your Marketplace update entity in both triggers.
